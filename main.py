@@ -8,7 +8,6 @@ import qrcode
 import io
 from payment_monitor import check_payments
 
-# Load .env
 load_dotenv()
 
 TOKEN = os.getenv("DISCORD_TOKEN")
@@ -62,14 +61,12 @@ class PurchaseView(discord.ui.View):
                 await interaction.followup.send("Failed to generate payment address.", ephemeral=True)
                 return
 
-            # Calculate Price
             amount_to_pay = int(PRICE_IN_LTC * 100000000)
             ltc_price_usd = await get_ltc_usd_price()
             price_usd = PRICE_IN_LTC * ltc_price_usd
             
             await database.add_pending_purchase(interaction.user.id, address, amount_to_pay)
             
-            # Create Private Channel
             guild = interaction.guild
             overwrites = {
                 guild.default_role: discord.PermissionOverwrite(read_messages=False),
@@ -78,14 +75,12 @@ class PurchaseView(discord.ui.View):
             }
             channel = await guild.create_text_channel(name=f"order-{interaction.user.name}", overwrites=overwrites)
             
-            # Generate QR Code
             qr = qrcode.make(address)
             buffer = io.BytesIO()
             qr.save(buffer, format="PNG")
             buffer.seek(0)
             file = discord.File(fp=buffer, filename="qr.png")
             
-            # Send Embed
             embed = discord.Embed(title="Payment Instructions", color=discord.Color.green())
             embed.add_field(name="Address", value=f"`{address}`", inline=False)
             embed.add_field(name="LTC", value=f"{PRICE_IN_LTC}", inline=True)
@@ -116,11 +111,9 @@ bot = MyBot()
 @bot.command()
 @commands.has_permissions(administrator=True)
 async def panel_send(ctx):
-    # Fetch current price for display
     ltc_price_usd = await get_ltc_usd_price()
     price_usd = PRICE_IN_LTC * ltc_price_usd
 
-    # Create the Informational Embed
     embed = discord.Embed(
         title="Role Purchase", 
         description="", 
