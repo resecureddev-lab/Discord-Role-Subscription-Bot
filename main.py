@@ -20,7 +20,6 @@ if RAW_ROLE_ID is None:
 ROLE_ID = int(RAW_ROLE_ID)
 
 async def get_ltc_usd_price():
-    # Public API to get current exchange rate
     url = "https://api.coinbase.com/v2/prices/LTC-USD/spot"
     try:
         async with aiohttp.ClientSession() as session:
