@@ -12,8 +12,7 @@ def get_config():
 @tasks.loop(minutes=2.0)
 async def check_payments(bot):
     role_id, blockcypher_token = get_config()
-    
-    # Validation check
+
     if not role_id or not blockcypher_token:
         print("Error: ROLE_ID_TO_ASSIGN or BLOCKCYPHER_TOKEN is missing in .env")
         return
